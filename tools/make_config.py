@@ -71,12 +71,12 @@ BOOT_ARGS = [
     "debug=0x100",           # stay on the panic screen instead of rebooting
     "alcid=11",              # ALC245 layouts in AppleALC: 11, 12, 13
     "-vi2c-force-polling",   # touchpad in polling mode first; GPIO interrupts are tested later
-    "revpatch=sbvmm,cpuname",
+    "revpatch=sbvmm",
 ]
 # Installed stage: the hybrid (Intel UHD draws the desktop through WhateverXe, the RTX renders chosen apps).
 # -v goes: the verbose console writes where Apple's TGL accelerator keeps its rings (nmx-intel pitfalls).
-# cpuname stays: the nmx-intel notes say it crashed System Settings on the WhateverXe route (XE-13); on this unit
-# it has been in every boot since 2026-12-22 without that crash.
+# No cpuname: with revcpuname "Intel Core i5-13420H" it did not change About This Mac on 15.8.4 (2026-12-28), and the
+# patch writes into AppleSystemInfo unchecked (it crashed System Settings on the WhateverXe route, nmx-intel XE-12).
 # No -nvoff: AirportMtkWlan 1.5.0 honoured it too and the Wi-Fi went away (2.4.7 uses -mtkwlanoff instead).
 INSTALLED_DROP = {"-v"}
 INSTALLED_SWAP = {}
@@ -279,7 +279,7 @@ def main() -> None:
     # Bluetooth state the stack keeps in NVRAM, reset to zero on every boot (14 and 1 bytes).
     boot["bluetoothInternalControllerInfo"] = bytes(14)
     boot["bluetoothExternalDongleFailed"] = bytes(1)
-    n["Add"][APPLE_VENDOR] = {"revcpu": 1, "revcpuname": "Intel Core i5-13420H"}
+    n["Add"].pop(APPLE_VENDOR, None)  # no revcpu/revcpuname; Delete below clears values left in NVRAM
     n["Delete"][APPLE_BOOT] = sorted(set(n["Delete"][APPLE_BOOT]) | {"boot-args", "csr-active-config", "prev-lang:kbd",
                                                                   "bluetoothInternalControllerInfo", "bluetoothExternalDongleFailed"})
     n["Delete"][APPLE_VENDOR] = sorted(set(n["Delete"].get(APPLE_VENDOR, [])) | {"revcpu", "revcpuname"})

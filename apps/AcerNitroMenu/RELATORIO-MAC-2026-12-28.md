@@ -62,7 +62,7 @@ Os testes 1 a 15 foram feitos antes das correções; depois delas repeti só os 
   tipo `UIElement` (só na barra de menus). Painel em `17-instalado.png`.
 
 ## Problemas encontrados
-Os itens 1, 4 e 5 já estão corrigidos no app. Os itens 2 e 3 são do kext e seguem abertos.
+Os itens 1, 2, 4 e 5 já estão corrigidos no app (o 2 está na atualização das 12h30). O 3 só falta conferir a partir de Fixo.
 
 1. **Sair em Máximo deixa as ventoinhas no máximo.** 18 s depois de Sair: `fan=1`, `fan_timeout=120`, 7284 RPM.
    `shutdown()` só grava `fan=0` em Fixo, Curva ou proteção. O painel e o README prometem a volta ao automático.
@@ -74,6 +74,19 @@ Os itens 1, 4 e 5 já estão corrigidos no app. Os itens 2 e 3 são do kext e se
    se a gravação falhar, o app não repete.
 
 Observação: com o boost em 0, o PL1 continuou em 55 W. Os "cerca de 25 W" do texto não foram medidos aqui.
+
+## Atualização de 2026-12-28, 12h30: watchdog em Máximo
+- **Item 2, superado:** com o kext em uso agora, o watchdog vale para `fan=1`. Segundo o roteiro do Linux, isso é novo no
+  kext gui4; os testes da manhã citavam o gui3. Medido pelo usuário com `fan_timeout=15`: `fan` 1 → 0 cerca de
+  15 s depois. O defeito era do app, que não mandava keep-alive em Máximo.
+- **Correção no app:** `keepAlive()` renova `fan=1` a cada 5 s em Máximo e também na proteção de 95 °C, que tinha o mesmo
+  defeito (só pela leitura do código). Fixo e Curva seguem iguais.
+- **O item 3 não se repete em Máximo:** o kext em uso já grava "fan max -> auto: watchdog (fan_timeout 15 s)" (3 linhas no
+  log de hoje). A volta a partir de Fixo não foi conferida de novo.
+- **Teste 3b passou (12:36:25 a 12:37:30, app novo instalado):** 14 leituras em 65 s, todas com `fan=1` e
+  `fan_timeout=15`, 7284–7309/7163–7211 RPM, CPU a 43–46 °C. Nenhuma linha nova de watchdog no log.
+- **Teste 3c passou:** `killall -9` em Máximo; 20 s depois, `fan=0` e linha nova no log:
+  `[ 2854.3 s] acernitro: fan max -> auto: watchdog (fan_timeout 15 s)`. RPM já em queda (4400/4455).
 
 ## Valores no fim dos testes
 Com o app aberto, `fan_timeout` fica em 15; é o normal.
@@ -96,8 +109,7 @@ Para zerar: `sudo sysctl -w kern.acernitro.fan_cpu=0 kern.acernitro.fan_gpu=0` e
        pendrive e, instalado como root, ficava ilegível: app sem identificador, com ícone no Dock e assinatura inválida.
        No Mac já está resolvido (chmod 644 no instalado).
     Conferir no kext:
-    5. O watchdog vale para fan=1? Em Máximo o app não manda keep-alive e o modo passou de 15 s com fan_timeout=15.
-       Se não vale, um travamento do app em Máximo deixa as ventoinhas no máximo.
+    5. RESOLVIDO: o watchdog vale para fan=1; faltava keep-alive no app. Corrigido e testado (3b e 3c). No kext, a cobertura veio com o gui4, feito no Linux.
     6. No kill -9 em Fixo, fan voltou a 0 em até 12 s, mas o log não tem linha "watchdog", que o roteiro espera.
     Teste 8: battlimit 0 → 1 → 0 certo, mas o pmset seguiu em "100%; charged" após ~5 s; repetir com espera maior.
     Boost em 0: PL1 continuou em 55 W; os "cerca de 25 W" do texto não foram medidos no Mac.

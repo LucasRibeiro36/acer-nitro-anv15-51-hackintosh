@@ -15,7 +15,8 @@ Sem calibração da bateria (removida do kext).
 
 ## Segurança das ventoinhas
 - A 95 °C (CPU ou GPU), qualquer modo vai ao máximo até 85 °C.
-- Ao abrir, o app baixa o watchdog do kext para 15 s e manda um comando a cada 5 s nos modos Fixo e Curva.
+- Ao abrir, o app baixa o watchdog do kext para 15 s e manda um comando a cada 5 s nos modos Máximo, Fixo e
+  Curva e durante a proteção de 95 °C.
   Se o app travar ou for morto, o kext volta ao automático em 15 s. Ao sair, volta ao automático e o watchdog a 120 s.
 - O kext também volta ao automático no sleep e no desligamento.
 - Cada escrita lê o valor antes (não reescreve o mesmo) e confere depois; diferença vira aviso no app.

@@ -70,6 +70,13 @@ func curveDuty(_ points: [CurvePoint], at temp: Int) -> Int32 {
     return Int32(min(max(rounded, 30), 100))
 }
 
+/// The write that renews the kext's watchdog (15 s while the app runs), which covers fan=1 too. nil: nothing to renew.
+func keepAlive(_ choice: FanChoice, failsafe: Bool, fixed: Int32, curve: Int32) -> (String, Int32)? {
+    if failsafe || choice == .max { return ("fan", 1) }
+    let duty = choice == .fixed ? fixed : choice == .curve ? curve : 0
+    return duty >= 30 ? ("fan_cpu", duty) : nil
+}
+
 enum FanChoice: Int, CaseIterable {
     case auto = 0, max = 1, fixed = 2, curve = 3
     var label: String {
@@ -173,15 +180,9 @@ final class Model: ObservableObject {
             message = "Proteção: \(hottest) °C, ventoinhas no máximo até \(Self.failsafeOff) °C."
         }
         if !failsafe && fanChoice == .curve { applyCurve() }
-        // Keep-alive for max and manual modes: any fan write resets the kext's watchdog (15 s while the app runs),
-        // which now covers max too. A hung app lets the fans fall back to auto.
-        if Date().timeIntervalSince(lastKeepAlive) >= 5 {
-            if failsafe || fanChoice == .max {
-                write("fan", 1, force: true)  // also re-applies max if the kext had reverted it
-            } else if fanChoice == .fixed || fanChoice == .curve {
-                let v = fanChoice == .curve ? curveDutyNow : Int32(fixedCPU)
-                if v >= 30 { write("fan_cpu", v, force: true) }
-            }
+        if Date().timeIntervalSince(lastKeepAlive) >= 5,
+           let (name, v) = keepAlive(fanChoice, failsafe: failsafe, fixed: Int32(fixedCPU), curve: curveDutyNow) {
+            write(name, v, force: true)
             lastKeepAlive = Date()
         }
     }
@@ -552,7 +553,14 @@ struct SelfTest {
         precondition(curveDuty(c, at: 99) == 100)  // above the last point
         precondition(curveDuty([CurvePoint(temp: 60, duty: 10), CurvePoint(temp: 60, duty: 120)], at: 60) >= 30)
         precondition(curveDuty(Array(c.reversed()), at: 70) == 55)  // order does not matter
-        print("curve OK")
+        precondition(keepAlive(.max, failsafe: false, fixed: 50, curve: 0)! == ("fan", 1))
+        precondition(keepAlive(.auto, failsafe: true, fixed: 50, curve: 0)! == ("fan", 1))  // 95 °C protection wins
+        precondition(keepAlive(.fixed, failsafe: true, fixed: 50, curve: 0)! == ("fan", 1))
+        precondition(keepAlive(.fixed, failsafe: false, fixed: 50, curve: 0)! == ("fan_cpu", 50))
+        precondition(keepAlive(.curve, failsafe: false, fixed: 50, curve: 65)! == ("fan_cpu", 65))
+        precondition(keepAlive(.curve, failsafe: false, fixed: 50, curve: 0) == nil)  // no duty sent yet
+        precondition(keepAlive(.auto, failsafe: false, fixed: 50, curve: 65) == nil)
+        print("curve OK, keep-alive OK")
     }
 }
 #else

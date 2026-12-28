@@ -47,7 +47,7 @@ only on the USB stick. They are absent from `tools/make_config.py`.
 The installed EFI includes `-allow3d` and `-disablegfxfirmware` for WhateverXe. It omits `-v` because the
 verbose console writes where the TGL accelerator stores its rings.
 RestrictEvents uses `revpatch=sbvmm` alone. The `cpuname` patch caused crashes in
-System Settings and `system_profiler` on the WhateverXe route.
+System Settings and `system_profiler` on the WhateverXe route, and on this unit it did not change About This Mac.
 
 ## Installed EFI and post-install
 
@@ -215,4 +215,4 @@ and the way back: [opencore-ssd.md](opencore-ssd.md). The USB stick stays as the
 | Fans and EC sensors | Fan speeds and EC temperatures in Stats; fan, battery limit, USB charging and backlight controls through `kern.acernitro.*` and the AcerNitroMenu app. |
 | CPU topology | Verified: `hw.physicalcpu`/`logicalcpu` 4/12, `perflevel0` 8/12, System Information 8 cores, as CpuTopologyRebuild 2.0.2 intends. Turning it and the HT patch off (Etapa 10, variant A) gave 12/12 and no power gain. |
 | USB | USB 2 map confirmed, including HS02 for USB-C and HS10 for Bluetooth. Every port works with a keyboard, an iPhone and a mouse. SuperSpeed not measured with a USB 3 device. |
-| CPU name | `revpatch=cpuname` showed “Unknown” in About This Mac in an earlier test. It is back in the installed boot-args; not rechecked. |
+| CPU name | Removed: with `revpatch=sbvmm,cpuname`, `revcpu=1` and `revcpuname` "Intel Core i5-13420H" in NVRAM, About This Mac still did not show the name (2026-12-28). The EFI is back to `revpatch=sbvmm`, without the revcpu NVRAM keys; About This Mac shows "Unknown". |

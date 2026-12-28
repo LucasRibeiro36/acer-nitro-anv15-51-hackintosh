@@ -52,7 +52,19 @@ Avisos de API obsoleta (onChange) podem ficar.
 
 Não teste a proteção a 95 °C forçando calor; basta conferir no código que `failsafeOn` = 95 e `failsafeOff` = 85.
 
+## Rodada final (gui4 + keepAlive do Mac), roteiro curto
+1. Sair do app pela barra de menus (volta a ventoinha ao Auto e o `fan_timeout` a 120).
+2. Nesta pasta: `chmod +x *.sh`, `./build.sh --test` (deve dizer `curve OK, keep-alive OK`) e `./build.sh`.
+3. `./install.sh --login` e reabrir o app em /Applications.
+4. Testes: 3, 5, 5b, 7 (Sair em Máximo deve deixar `fan` = 0) e 14. O 8 só com a bateria entre 81 e 99 %.
+5. Conferir no `kern.acernitro.log` as linhas `fan max -> auto: watchdog` (5b) e `fan manual -> auto: watchdog` (5).
+
+Já medido no Mac antes desta rodada, com o app do Mac (mesma lógica de keep-alive): Máximo com `fan_timeout=15`
+ficou em `fan=1` por 65 s (7284–7309/7163–7211 RPM); `killall -9` em Máximo → `fan=0` em 20 s e
+`[2854.3 s] acernitro: fan max -> auto: watchdog (fan_timeout 15 s)`.
+
 ## Mudanças de 2026-12-28 (gui4) e testes a refazer
+- Do Mac, adotada depois: a função `keepAlive()` separada, com casos no `./build.sh --test`.
 - Do Mac, adotadas: Sair volta ao Auto em qualquer modo; a proteção a 95 °C repete `fan=1` até o kext confirmar;
   `fixedSize` na nota do Painel; `build.sh` instala o Info.plist com 644.
 - Novo no kext (gui4): o watchdog do `fan_timeout` vale também para o Máximo (`fan=1`), e todo retorno ao Auto

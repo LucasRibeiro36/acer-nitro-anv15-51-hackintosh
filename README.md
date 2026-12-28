@@ -42,7 +42,8 @@ HDMI is wired to the RTX. Booting with a monitor connected still needs a test.
 | AirDrop | ❌ The Wi-Fi-only build lacks AWDL. |
 | OpenCore | ✅ Boots from the internal SSD (shared ESP with Limine, [guide](docs/opencore-ssd.md)); USB stick as spare. |
 | CPU topology | ✅ CpuTopologyRebuild default: 4 cores / 12 threads (each E-core as a third thread of a P-core); System Information shows 8 cores. Without it: 12/12, no power gain ([notes](docs/notas/mac-2026-12-22/hackintosh/cpu/TOPOLOGIA-NOME.md)). |
-| CPU name | ⏳ `revpatch=cpuname` is back in the installed boot-args. About This Mac not rechecked. |
+| iOS development | ✅ Xcode 26.3 (the last for Sequoia), iOS 26.3.1 Simulator and SwiftUI Preview work on the Intel GPU at ~60 fps; Run with the debugger needs `get-task-allow` per project ([report](docs/ios/RELATORIO-IOS.md)). |
+| CPU name | ❌ `revpatch=sbvmm,cpuname` with `revcpuname` "Intel Core i5-13420H" did not change About This Mac (2026-12-28), so `cpuname` was removed; About This Mac shows "Unknown". |
 
 ## Performance mode and EC controls (SMCAcerNitro)
 
@@ -140,6 +141,7 @@ Steps, backup and the way back: [docs/opencore-ssd.md](docs/opencore-ssd.md).
 | `apps/AcerNitroMenu` | the menu bar app, its Mac test script and report, screenshots, history and a release build |
 | `efi-historico/` | reference EFIs (pscale, gui2, gui3, gui4, ssd): config with PlatformInfo zeroed, SSDTs, kext, hash list |
 | `docs/` | this unit, the performance-mode work, the SSD guide, [third-party sources](docs/FONTES.md) |
+| `docs/ios/` | the Xcode and iOS Simulator test: report, SwiftUI test project, measurements and screenshots |
 | `docs/notas/` | the raw working notes from Linux and the Mac (Wi-Fi, microphone, RTX, AirDrop, CPU, EC), in Portuguese |
 
 ## Wi-Fi

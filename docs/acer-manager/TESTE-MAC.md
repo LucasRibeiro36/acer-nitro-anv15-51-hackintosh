@@ -580,3 +580,12 @@ gui4 (kext 18bda87c…), depois dos testes do AcerNitroMenu no Mac:
 - Todo retorno ao Auto vai para o log: `fan max|manual -> auto: watchdog|sleep|stop|shutdown (fan_timeout N s)`.
 - Limite de bateria: `battlimit` já é lido do firmware (WMBE 20). Com a bateria em 100 % o `pmset` diz "charged" com ou
   sem limite; a prova é com a bateria entre 81 e 99 %: `battery_state` = 0 e "not charging" em Até 80 %.
+
+Resultados no Mac (2026-12-28, gui4 no SSD):
+- Boot na tomada pelo SSD: `autoperf boot: pl1_msr=55 W pl1_mmio=55 W idpf=85 hwpboost=1 pscale=1` aos 22,6 s; o
+  AcerNitroMenu abriu sozinho no login.
+- Máximo pelo app com `fan_timeout=15`: sem o keep-alive no Máximo, voltava ao Auto em ~15 s (fan 1→0 às 12:31:35).
+  Com o keep-alive, `fan=1` por 65 s, a ~7300/7200 RPM, sem linha nova de watchdog.
+- `killall -9` no app em Máximo: `fan=0` em 20 s e `[2854.3 s] acernitro: fan max -> auto: watchdog (fan_timeout 15 s)`.
+- O Simulador do iOS levou a CPU a 91 °C no boot do iOS; a Curva do app acelerou as ventoinhas (ver
+  [docs/ios/RELATORIO-IOS.md](../ios/RELATORIO-IOS.md)).
