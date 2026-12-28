@@ -213,6 +213,6 @@ and the way back: [opencore-ssd.md](opencore-ssd.md). The USB stick stays as the
 | Battery status | Works. |
 | CPU power | ~25 W at the start; 35–39 W sustained under load on AC with SMCAcerNitro; 43–49 W with the P-core scaling (P-cores at 4.5 GHz). |
 | Fans and EC sensors | Fan speeds and EC temperatures in Stats; fan, battery limit, USB charging and backlight controls through `kern.acernitro.*` and the AcerNitroMenu app. |
-| CPU topology | CpuTopologyRebuild and its HT kernel patch enabled in the installed stage. Result unverified. |
+| CPU topology | Verified: `hw.physicalcpu`/`logicalcpu` 4/12, `perflevel0` 8/12, System Information 8 cores, as CpuTopologyRebuild 2.0.2 intends. Turning it and the HT patch off (Etapa 10, variant A) gave 12/12 and no power gain. |
 | USB | USB 2 map confirmed, including HS02 for USB-C and HS10 for Bluetooth. Every port works with a keyboard, an iPhone and a mouse. SuperSpeed not measured with a USB 3 device. |
 | CPU name | `revpatch=cpuname` showed “Unknown” in About This Mac in an earlier test. It is back in the installed boot-args; not rechecked. |

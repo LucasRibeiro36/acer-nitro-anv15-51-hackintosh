@@ -41,7 +41,7 @@ HDMI is wired to the RTX. Booting with a monitor connected still needs a test.
 | Fans, battery limit, EC sensors | ✅ Through SMCAcerNitro and the AcerNitroMenu app. |
 | AirDrop | ❌ The Wi-Fi-only build lacks AWDL. |
 | OpenCore | ✅ Boots from the internal SSD (shared ESP with Limine, [guide](docs/opencore-ssd.md)); USB stick as spare. |
-| CPU topology | ⏳ CpuTopologyRebuild and the HT patch are enabled. The result is unverified. |
+| CPU topology | ✅ CpuTopologyRebuild default: 4 cores / 12 threads (each E-core as a third thread of a P-core); System Information shows 8 cores. Without it: 12/12, no power gain ([notes](docs/notas/mac-2026-12-22/hackintosh/cpu/TOPOLOGIA-NOME.md)). |
 | CPU name | ⏳ `revpatch=cpuname` is back in the installed boot-args. About This Mac not rechecked. |
 
 ## Performance mode and EC controls (SMCAcerNitro)
