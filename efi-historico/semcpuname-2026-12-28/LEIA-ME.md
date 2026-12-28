@@ -1,4 +1,4 @@
-# EFI semcpuname-2026-12-28 (em uso no pendrive e no SSD)
+# EFI semcpuname-2026-12-28 (em uso no SSD; o pendrive usa a ssd-v)
 
 Cópia de referência de `EFI-pendrive-semcpuname-2026-12-28`: a gui4 com `revpatch=sbvmm` (sem `cpuname`) e sem
 `revcpu`/`revcpuname` na NVRAM. O SSD usa o mesmo, com `Target` 0 e `ResetNvramEntry --preserve-boot` (`build.sh --ssd`). Só entram o `config.plist` (PlatformInfo zerado: gere o seu),
