@@ -2,11 +2,12 @@
 
 LucasRibeiro36's unit runs Sequoia 15.8.4 on bare metal with hybrid graphics. Intel UHD draws the desktop with
 WhateverXe; the headless RTX 3050 renders selected apps with nullmoth 3.4.1. OpenCore boots from the internal SSD
-(next to CachyOS's Limine). This fork adds its own kext, [SMCAcerNitro](kexts/SMCAcerNitro), for the fans, the EC
+(next to CachyOS's Limine). This repository adds its own kext, [SMCAcerNitro](kexts/SMCAcerNitro), for the fans, the EC
 sensors, the battery limit and a working performance mode, and a menu bar app, [AcerNitroMenu](apps/AcerNitroMenu).
 
-> This EFI is a fork of [kitsuneislife's EFI](https://github.com/kitsuneislife/Acer-Nitro-V15-ANV15-51-Hackintosh).
-> The upstream NMIntelFB route fails on this unit with nullmoth 2.9+. See [this unit's setup and test results](docs/this-unit.md).
+> Based on [kitsuneislife's EFI](https://github.com/kitsuneislife/Acer-Nitro-V15-ANV15-51-Hackintosh) (QEMU/KVM), whose
+> history this repository keeps. The upstream NMIntelFB route fails on this unit with nullmoth 2.9+. See
+> [this unit's setup and test results](docs/this-unit.md).
 
 ![Desktop on the upstream unit](docs/img/desktop.png)
 
@@ -45,7 +46,7 @@ HDMI is wired to the RTX. Booting with a monitor connected still needs a test.
 
 ## Performance mode and EC controls (SMCAcerNitro)
 
-[SMCAcerNitro](kexts/SMCAcerNitro) is this fork's own VirtualSMC plugin (BSD-3, built on Linux). It talks to the
+[SMCAcerNitro](kexts/SMCAcerNitro) is this repository's own VirtualSMC plugin (BSD-3, built on Linux). It talks to the
 firmware only through the ACPI/WMI methods the BIOS already has (`IETM.GDDV`, `WMBH`, `WMBE`, `WMAA`); it never writes
 EC RAM directly, and its only MSR write is `IA32_HWP_REQUEST` (0x774).
 
