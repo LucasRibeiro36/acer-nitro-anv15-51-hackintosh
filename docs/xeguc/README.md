@@ -8,7 +8,9 @@ Resultado: não funcionou nesta máquina. O pendrive voltou para a EFI do SSD (`
 
 ## Base
 - WhateverXe do rodgod-rr, ramo `modo3-oficial` (9199da8), juntado com a WhateverXe 0.9.0 oficial (6a92835).
-  O fork LucasRibeiro36/WhateverXe usado no teste foi apagado. O 01 é a referência para resolver os conflitos à mão; o 02 e o 03 aplicam com `git am` por cima.
+  Fork: https://github.com/LucasRibeiro36/WhateverXe, ramos `modo3-0.9.0` (junção, e127ecd) e `a7a8-xeguc`
+  (tentativas da A7A8, 0c305af). Sem o fork: o 01 é a referência para resolver os conflitos à mão; o 02 e o 03
+  aplicam com `git am` por cima.
 - XeGuC 0.2.0 (release oficial, zip `b56670a6…`), escalonador 4 (o modo3 tem panic no wake, XeGuC#7).
 - Os bytes do driver do Sequoia (AppleIntelTGLGraphics 16.0.32 do WhateverXe-Graphics 0.4.6) batem com os 25 pontos
   que o XeGuC confere.
