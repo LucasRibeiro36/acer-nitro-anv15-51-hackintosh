@@ -139,6 +139,7 @@ Steps, backup and the way back: [docs/opencore-ssd.md](docs/opencore-ssd.md).
 | `tools/` | EFI generator (`build.sh`, `make_config.py`, pinned `sources.tsv`) and the macOS post-install script |
 | `kexts/SMCAcerNitro` | the kext's source, Linux cross-build script and checks; `kexts/SMCAcerNitro.kext` is the current build |
 | `apps/AcerNitroMenu` | the menu bar app, its Mac test script and report, screenshots, history and a release build |
+| `docs/xeguc/` | stopped XeGuC (GuC 70) test on the A7A8: findings, merge and A7A8 patches, Mac test script |
 | `efi-historico/` | reference EFIs (pscale, gui2, gui3, gui4, ssd, semcpuname = current on the SSD, ssd-v = the stick: same with `-v` and file log): config with PlatformInfo zeroed, SSDTs, kext, hash list |
 | `docs/` | this unit, the performance-mode work, the SSD guide, [third-party sources](docs/FONTES.md) |
 | `docs/ios/` | the Xcode and iOS Simulator test: report, SwiftUI test project, measurements and screenshots |

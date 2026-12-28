@@ -1,0 +1,79 @@
+From 4d0f0e6dd368b13266441ceb9c58a9be2de9f25b Mon Sep 17 00:00:00 2001
+From: LucasRibeiro36 <LucasRibeiro36@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 13:53:38 -0300
+Subject: [PATCH 1/2] A7A8: admit the XeGuC firmware mode in the N97 native
+ path
+
+memoryAvailable() in adlnBootstrap and wrapAlderLakeNGetOSInformation required
+-disablegfxfirmware, which XeGuC needs removed, so the A7A8 (Raptor Lake-P,
+XeLPD) stayed unaccelerated (N97NativePreflight=No). Use g15DisplayFwGate(),
+true with -disablegfxfirmware or when XeGuC is loaded. Untested on hardware.
+---
+ WhateverXe/kern_xe.cpp | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/WhateverXe/kern_xe.cpp b/WhateverXe/kern_xe.cpp
+index 1302696..07fee7f 100644
+--- a/WhateverXe/kern_xe.cpp
++++ b/WhateverXe/kern_xe.cpp
+@@ -5942,7 +5942,7 @@ void XE::adlnBootstrap(IOPCIDevice *pci) {
+         const bool memoryReady=
+             aperture && aperture->getLength()==0x10000000 && page_size==4096 &&
+             physicalOptions && (pci->configRead16(4)&6)==6 &&
+-            checkKernelArgument("-allow3d") && checkKernelArgument("-disablegfxfirmware") &&
++            checkKernelArgument("-allow3d") && g15DisplayFwGate() &&  // A7A8 + XeGuC: GuC mode admitted like -disablegfxfirmware
+             !checkKernelArgument("-wex-adln-scanout") && !checkKernelArgument("-wex-adln-gpu");
+         return memoryReady;
+     };
+@@ -8815,7 +8815,7 @@ bool XE::processDisplay13FramebufferTopology(KernelPatcher &patcher,size_t index
+ bool XE::wrapAlderLakeNGetOSInformation(IOService *controller) {
+ 	auto s=callbackXE;
+ 	if(!s->display13FBTopologyHooksReady || !controller || controller->getMetaClass()->getClassSize()<0x1C20 ||
+-		!Display13FBTopology::supportedWiring(s->adlnOutputWiring,s->xeProfile.display==XELP::Display::XeLPD,checkKernelArgument("-wex-dsi-adopt")) || !checkKernelArgument("-disablegfxfirmware"))return false;
++		!Display13FBTopology::supportedWiring(s->adlnOutputWiring,s->xeProfile.display==XELP::Display::XeLPD,checkKernelArgument("-wex-dsi-adopt")) || !g15DisplayFwGate())return false;  // A7A8 + XeGuC
+ 	if(!FunctionCast(wrapAlderLakeNGetOSInformation,s->orgAlderLakeNGetOSInformation)(controller))return false;
+ 	auto platform=Display13FBMemory::field<void *>(controller,0xD40);
+ 	if(!Display13FBTopology::apply(s->adlnPlatform,sizeof(s->adlnPlatform),platform,s->adlnOutputWiring))return false;
+-- 
+2.56.1
+
+
+From 0c305af2a064fe2e77640274147577dd4f1807be Mon Sep 17 00:00:00 2001
+From: LucasRibeiro36 <LucasRibeiro36@users.noreply.github.com>
+Date: Mon, 28 Dec 2026 14:17:51 -0300
+Subject: [PATCH 2/2] A7A8: GuC-mode framebuffer start like the TGL path
+
+The A7A8 starts the FB through wrapDisplay13FramebufferStart, which lacked the
+fork's GuC-mode steps from wrapTGLFramebufferStart. Verbose boot showed the
+accelerator waiting 30 s for the FB (timeout), scheduler 0 and a hang in HWCAPS.
+Set GFMPPFM=0 in sched4 mode and mark g15FbStartDone after the native start.
+Untested on hardware.
+---
+ WhateverXe/kern_xe.cpp | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/WhateverXe/kern_xe.cpp b/WhateverXe/kern_xe.cpp
+index 07fee7f..3b16aa0 100644
+--- a/WhateverXe/kern_xe.cpp
++++ b/WhateverXe/kern_xe.cpp
+@@ -11102,6 +11102,9 @@ bool XE::wrapDisplay13FramebufferStart(IOService *that,IOService *provider) {
+ 	uint32_t enabled=1;
+ 	const bool featuresSelected=provider->getWorkLoop() && features && mode && yTiling &&
+ 		features->setObject("ThreadingMode",mode) && features->setObject("YTiling",yTiling) &&
++		// A7A8 + XeGuC: same as wrapTGLFramebufferStart in GuC mode. With GFMPPFM=2 (Info.plist) the FB powers up
++		// through the GuC (doPMWork waits for fGucOnline) while the accelerator waits for the FB: boot hangs.
++		(!g15Arg("-wex-g15-sched4") || checkKernelArgument("-disablegfxfirmware") || features->setObject("GFMPPFM",mode)) &&
+ 		that->setProperty("FeatureControl",features) &&
+ 		(provider->getProperty("AAPL,GfxYTile") || provider->setProperty("AAPL,GfxYTile",&enabled,sizeof(enabled)));
+ 	OSSafeReleaseNULL(yTiling);OSSafeReleaseNULL(mode);OSSafeReleaseNULL(features);
+@@ -11113,6 +11116,7 @@ bool XE::wrapDisplay13FramebufferStart(IOService *that,IOService *provider) {
+ 	SYSLOG("igfx","Display13 native controller start enter offline=%u",display13Offline);
+ 	const auto started=FunctionCast(wrapDisplay13FramebufferStart,s->orgFramebufferStart)(that,provider);
+ 	SYSLOG("igfx","Display13 native controller start return=%u",started);
++	__atomic_store_n(&g15FbStartDone,true,__ATOMIC_RELEASE);  // A7A8 + XeGuC: the accelerator waits for this (30 s)
+ 	that->setProperty("N97FramebufferOriginalStart",started);
+ 	IORegistryEntry::getRegistryRoot()->setProperty("N97FramebufferOriginalStart",started);
+ 	bool irqEnabled=false;
+-- 
+2.56.1
+
